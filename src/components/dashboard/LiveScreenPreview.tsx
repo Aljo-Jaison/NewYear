@@ -132,15 +132,11 @@ export function LiveScreenPreview({
       </div>
 
       {/* Scaled Mobile Phone Preview Frame (actual rendered keepsake components) */}
-      <div className="mx-auto w-[280px] rounded-[2rem] border-[6px] border-[#3F2A15] bg-[#2D1D0D] p-1 shadow-[0_18px_36px_rgba(76,52,26,0.22)] sm:w-[300px]">
-        <div className="relative h-[520px] w-full overflow-x-hidden overflow-y-auto rounded-[1.55rem] bg-[#FDEAB8] sm:h-[560px]">
+      <div className="mx-auto w-[274px] rounded-[2rem] border-[6px] border-[#3F2A15] bg-[#2D1D0D] p-1 shadow-[0_18px_36px_rgba(76,52,26,0.22)] sm:w-[300px]">
+        <div className="relative h-[510px] w-full overflow-x-hidden overflow-y-auto rounded-[1.55rem] bg-[#FDEAB8] sm:h-[560px]">
           <div
-            style={{
-              width: 390,
-              transform: "scale(0.68)",
-              transformOrigin: "top left",
-            }}
-            className="watercolor-sky relative min-h-[844px] origin-top-left"
+            style={{ width: 390, transformOrigin: "top left" }}
+            className="watercolor-sky relative min-h-[844px] origin-top-left scale-[0.65] sm:scale-[0.71]"
           >
             <div className="paper-grain pointer-events-none absolute inset-0 z-0" />
             <CornerWatercolorClouds />

@@ -158,16 +158,21 @@ export function DashboardShell({
 
       {/* Main Content Shell */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Mobile Top Nav Bar */}
-        <div className="flex items-center justify-between border-b border-[#D6A13C]/20 bg-[#FDF5E2]/85 px-4 py-3 backdrop-blur-sm md:hidden">
-          <button
-            type="button"
-            onClick={() => onSelectTab("create")}
-            className="cursor-pointer font-script text-xl text-[#4C341A]"
-          >
-            Because of You ♡
-          </button>
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+        {/* Mobile Top Nav Bar (clean 2-row stack so tabs never clip on 360px screens) */}
+        <div className="flex flex-col gap-2.5 border-b border-[#D6A13C]/20 bg-[#FDF5E2]/90 px-4 py-3 backdrop-blur-sm md:hidden">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => onSelectTab("create")}
+              className="cursor-pointer font-script text-xl text-[#4C341A]"
+            >
+              Because of You ♡
+            </button>
+            <span className="text-[11px] font-medium text-[#7A6345]">
+              Creator Studio
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#E5C989]/70 bg-[#FFF9E8] p-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -176,14 +181,14 @@ export function DashboardShell({
                   key={item.id}
                   type="button"
                   onClick={() => onSelectTab(item.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs transition ${
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs transition ${
                     isActive
-                      ? "bg-[#FBE6B4] font-semibold text-[#4C341A]"
+                      ? "bg-[#FBE6B4] font-semibold text-[#4C341A] shadow-xs"
                       : "text-[#6A4C2A]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{item.label}</span>
                 </button>
               );
             })}

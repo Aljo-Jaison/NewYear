@@ -52,7 +52,7 @@ export function KeepsakeExperience({ recipient }: KeepsakeExperienceProps) {
   };
 
   return (
-    <main className="watercolor-sky relative min-h-dvh w-full">
+    <main className="watercolor-sky relative min-h-dvh w-full overflow-x-hidden">
       <div className="paper-grain pointer-events-none fixed inset-0 z-0" />
       <CornerWatercolorClouds />
 

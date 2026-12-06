@@ -1,5 +1,5 @@
--- Because of You — Supabase Postgres & Storage Setup
--- Run this once in your Supabase Dashboard -> SQL Editor
+-- Because of You — Hardened Supabase Postgres & Storage Setup
+-- Run this in your Supabase Dashboard -> SQL Editor
 
 -- 1. Helper to read custom x-device-id header for passwordless per-device ownership
 create or replace function public.request_device_id()
@@ -35,24 +35,25 @@ grant execute on function public.request_device_id() to anon, authenticated;
 
 alter table public.letters enable row level security;
 
--- Read policy: anyone can view Published keepsakes by slug; drafts belong strictly to their creator device or signed-in owner
+-- Read policy: ONLY creator device or signed-in owner can list/read their own rows directly
+-- (Public recipients fetch single published letters via get_published_letter(p_slug) below, preventing slug scraping or email/device_id leaks)
 drop policy if exists "Public can read published or own letters" on public.letters;
-create policy "Public can read published or own letters"
+drop policy if exists "Creators can read own letters" on public.letters;
+create policy "Creators can read own letters"
 on public.letters
 for select
 using (
-  status = 'Published'
-  or device_id = public.request_device_id()
+  (length(public.request_device_id()) >= 16 and device_id = public.request_device_id())
   or (auth.uid() is not null and owner_id = auth.uid())
 );
 
--- Insert policy: creator writes under their own device_id or signed-in user id
+-- Insert policy: creator writes under their own non-empty device_id or signed-in user id
 drop policy if exists "Creators can insert own letters" on public.letters;
 create policy "Creators can insert own letters"
 on public.letters
 for insert
 with check (
-  device_id = public.request_device_id()
+  (length(public.request_device_id()) >= 16 and device_id = public.request_device_id())
   or (auth.uid() is not null and owner_id = auth.uid())
 );
 
@@ -62,11 +63,11 @@ create policy "Creators can update own letters"
 on public.letters
 for update
 using (
-  device_id = public.request_device_id()
+  (length(public.request_device_id()) >= 16 and device_id = public.request_device_id())
   or (auth.uid() is not null and owner_id = auth.uid())
 )
 with check (
-  device_id = public.request_device_id()
+  (length(public.request_device_id()) >= 16 and device_id = public.request_device_id())
   or (auth.uid() is not null and owner_id = auth.uid())
 );
 
@@ -76,11 +77,27 @@ create policy "Creators can delete own letters"
 on public.letters
 for delete
 using (
-  device_id = public.request_device_id()
+  (length(public.request_device_id()) >= 16 and device_id = public.request_device_id())
   or (auth.uid() is not null and owner_id = auth.uid())
 );
 
--- 3. Claim anonymous device letters when user signs in via Email Magic Link
+-- 3. Public single-slug lookup RPC (returns ONLY slug + recipient_data for Published letters; zero metadata leakage)
+create or replace function public.get_published_letter(p_slug text)
+returns table (slug text, recipient_data jsonb)
+language sql
+security definer
+set search_path = public
+as $$
+  select l.slug, l.recipient_data
+  from public.letters l
+  where l.slug = p_slug
+    and l.status = 'Published'
+  limit 1;
+$$;
+
+grant execute on function public.get_published_letter(text) to anon, authenticated;
+
+-- 4. Claim anonymous device letters when user signs in via Email Magic Link
 create or replace function public.claim_device_letters(p_device_id text)
 returns integer
 language plpgsql
@@ -90,7 +107,7 @@ as $$
 declare
   claimed_count integer;
 begin
-  if auth.uid() is null or coalesce(p_device_id, '') = '' then
+  if auth.uid() is null or length(coalesce(p_device_id, '')) < 16 then
     return 0;
   end if;
 
@@ -109,10 +126,19 @@ $$;
 
 grant execute on function public.claim_device_letters(text) to authenticated;
 
--- 4. Public Storage Bucket for keepsake photos (Polaroids, Film Strip, Hero Memory)
-insert into storage.buckets (id, name, public)
-values ('keepsake-photos', 'keepsake-photos', true)
-on conflict (id) do nothing;
+-- 5. Public Storage Bucket for keepsake photos (5 MB max, image MIME types only)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'keepsake-photos',
+  'keepsake-photos',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+set
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Public can view keepsake photos" on storage.objects;
 create policy "Public can view keepsake photos"
@@ -121,7 +147,12 @@ for select
 using (bucket_id = 'keepsake-photos');
 
 drop policy if exists "Anyone can upload keepsake photos" on storage.objects;
-create policy "Anyone can upload keepsake photos"
+drop policy if exists "Creators can upload keepsake photos" on storage.objects;
+create policy "Creators can upload keepsake photos"
 on storage.objects
 for insert
-with check (bucket_id = 'keepsake-photos');
+with check (
+  bucket_id = 'keepsake-photos'
+  and length(public.request_device_id()) >= 16
+  and (storage.foldername(name))[1] = public.request_device_id()
+);

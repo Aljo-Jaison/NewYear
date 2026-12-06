@@ -94,6 +94,43 @@ export function getClientLetterBySlug(slug: string): Recipient | null {
   return found?.recipient ?? null;
 }
 
+export function sanitizeImageUrl(url: string | undefined): string {
+  if (!url || typeof url !== "string") return "/images/demo/hero-memory.svg";
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith("/images/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://") ||
+    /^data:image\/(jpeg|jpg|png|webp|svg\+xml);/i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return "/images/demo/hero-memory.svg";
+}
+
+function sanitizeRecipientData(r: Recipient): Recipient {
+  return {
+    ...r,
+    chapter3: {
+      ...r.chapter3,
+      polaroids: (r.chapter3?.polaroids ?? []).map((p) => ({
+        ...p,
+        src: sanitizeImageUrl(p.src),
+      })),
+    },
+    chapter4: {
+      ...r.chapter4,
+      filmStrip: (r.chapter4?.filmStrip ?? []).map((src) =>
+        sanitizeImageUrl(src)
+      ),
+    },
+    chapter5: {
+      ...r.chapter5,
+      photoSrc: sanitizeImageUrl(r.chapter5?.photoSrc),
+    },
+  };
+}
+
 function mapRowToStoredLetter(row: SupabaseLetterRow): StoredLetter {
   return {
     slug: row.slug,
@@ -101,10 +138,10 @@ function mapRowToStoredLetter(row: SupabaseLetterRow): StoredLetter {
     updatedAt: row.updated_at,
     ownerId: row.owner_id,
     ownerEmail: row.owner_email,
-    recipient: {
+    recipient: sanitizeRecipientData({
       ...row.recipient_data,
       slug: row.slug,
-    },
+    }),
   };
 }
 
@@ -188,8 +225,9 @@ export async function saveCreatorLetter(
 /** Delete/remove a recipient letter locally AND from Supabase */
 export async function deleteCreatorLetter(
   slug: string,
-  user?: User | null
+  _user?: User | null
 ): Promise<StoredLetter[]> {
+  void _user;
   const nextLocal = readLocalLetters().filter((item) => item.slug !== slug);
   writeLocalLetters(nextLocal);
 
@@ -279,6 +317,16 @@ export async function fetchPublishedLetterServer(
   const client = getSupabaseServerClient();
   if (!client) return null;
 
+  const { data: rpcData, error: rpcError } = await client.rpc(
+    "get_published_letter",
+    { p_slug: slug }
+  );
+
+  if (!rpcError && Array.isArray(rpcData) && rpcData[0]) {
+    const row = rpcData[0] as { slug: string; recipient_data: Recipient };
+    return sanitizeRecipientData({ ...row.recipient_data, slug: row.slug });
+  }
+
   const { data, error } = await client
     .from("letters")
     .select("slug, recipient_data")
@@ -288,7 +336,7 @@ export async function fetchPublishedLetterServer(
 
   if (error || !data) return null;
   const row = data as { slug: string; recipient_data: Recipient };
-  return { ...row.recipient_data, slug: row.slug };
+  return sanitizeRecipientData({ ...row.recipient_data, slug: row.slug });
 }
 
 /** Client-side lookup of a published letter by slug (when opening from any browser) */
@@ -297,7 +345,19 @@ export async function fetchPublishedLetterClient(
 ): Promise<Recipient | null> {
   const local = getClientLetterBySlug(slug);
   const client = getSupabaseBrowserClient();
-  if (!client || !isSupabaseConfigured) return local;
+  if (!client || !isSupabaseConfigured) {
+    return local ? sanitizeRecipientData(local) : null;
+  }
+
+  const { data: rpcData, error: rpcError } = await client.rpc(
+    "get_published_letter",
+    { p_slug: slug }
+  );
+
+  if (!rpcError && Array.isArray(rpcData) && rpcData[0]) {
+    const row = rpcData[0] as { slug: string; recipient_data: Recipient };
+    return sanitizeRecipientData({ ...row.recipient_data, slug: row.slug });
+  }
 
   const { data, error } = await client
     .from("letters")
@@ -305,9 +365,9 @@ export async function fetchPublishedLetterClient(
     .eq("slug", slug)
     .maybeSingle();
 
-  if (error || !data) return local;
+  if (error || !data) return local ? sanitizeRecipientData(local) : null;
   const row = data as { slug: string; recipient_data: Recipient };
-  return { ...row.recipient_data, slug: row.slug };
+  return sanitizeRecipientData({ ...row.recipient_data, slug: row.slug });
 }
 
 /** Compress photo cleanly in browser and upload to Supabase Storage when configured */
