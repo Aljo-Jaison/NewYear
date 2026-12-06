@@ -15,7 +15,7 @@ import {
   Trash2,
   UserX,
 } from "lucide-react";
-import type { StoredLetter } from "@/lib/lettersStore";
+import { getDaysRemaining, type StoredLetter } from "@/lib/lettersStore";
 
 interface LettersManagerViewProps {
   mode: "letters" | "recipients";
@@ -201,7 +201,8 @@ export function LettersManagerView({
             </h2>
             <p className="mt-1 max-w-md text-xs text-[#6A4C2A] sm:text-sm">
               Every personalised letter in one place. Edit, copy its random
-              magic link, or remove recipients cleanly.
+              magic link, or remove recipients cleanly. Created letters
+              auto-expire after 30 days.
             </p>
           </div>
 
@@ -329,6 +330,9 @@ export function LettersManagerView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-[#FBEFC9] px-2.5 py-0.5 text-[10px] font-medium text-[#7A6345]">
+                      {getDaysRemaining(item)}d left
+                    </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                         item.status === "Published"

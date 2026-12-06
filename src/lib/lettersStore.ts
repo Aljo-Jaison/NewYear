@@ -9,10 +9,13 @@ import {
 
 export type LetterStatus = "Published" | "Draft";
 
+export const LETTER_RETENTION_DAYS = 30;
+
 export interface StoredLetter {
   slug: string;
   status: LetterStatus;
   updatedAt: string;
+  expiresAt?: string;
   ownerId?: string | null;
   ownerEmail?: string | null;
   recipient: Recipient;
@@ -26,6 +29,7 @@ interface SupabaseLetterRow {
   status: LetterStatus;
   recipient_data: Recipient;
   updated_at: string;
+  expires_at?: string;
 }
 
 const STORAGE_KEY = "because_of_you_letters_v2";
@@ -41,6 +45,29 @@ export function generateRandomSlug(length: number = 6): string {
   return out;
 }
 
+export function computeExpiresAt(fromDate = new Date()): string {
+  return new Date(
+    fromDate.getTime() + LETTER_RETENTION_DAYS * 24 * 60 * 60 * 1000
+  ).toISOString();
+}
+
+export function getDaysRemaining(letter: Pick<StoredLetter, "updatedAt" | "expiresAt">): number {
+  const expMs = letter.expiresAt
+    ? new Date(letter.expiresAt).getTime()
+    : new Date(letter.updatedAt).getTime() +
+      LETTER_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  const diffDays = Math.ceil((expMs - Date.now()) / (24 * 60 * 60 * 1000));
+  return Math.max(0, diffDays);
+}
+
+function isNotExpired(letter: Pick<StoredLetter, "updatedAt" | "expiresAt">): boolean {
+  const expMs = letter.expiresAt
+    ? new Date(letter.expiresAt).getTime()
+    : new Date(letter.updatedAt).getTime() +
+      LETTER_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  return expMs > Date.now();
+}
+
 function readLocalLetters(): StoredLetter[] {
   if (typeof window === "undefined") return [];
   try {
@@ -51,7 +78,7 @@ function readLocalLetters(): StoredLetter[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as StoredLetter[];
     return parsed
-      .filter((item) => item?.slug && item?.recipient)
+      .filter((item) => item?.slug && item?.recipient && isNotExpired(item))
       .sort(
         (a, b) =>
           new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
@@ -136,6 +163,7 @@ function mapRowToStoredLetter(row: SupabaseLetterRow): StoredLetter {
     slug: row.slug,
     status: row.status,
     updatedAt: row.updated_at,
+    expiresAt: row.expires_at,
     ownerId: row.owner_id,
     ownerEmail: row.owner_email,
     recipient: sanitizeRecipientData({
@@ -188,9 +216,17 @@ export async function saveCreatorLetter(
   letter: StoredLetter,
   user?: User | null
 ): Promise<{ letters: StoredLetter[]; syncedCloud: boolean; error?: string }> {
+  const now = new Date();
+  const expiresAt = computeExpiresAt(now);
+  const stampedLetter: StoredLetter = {
+    ...letter,
+    updatedAt: now.toISOString(),
+    expiresAt,
+  };
+
   const nextLocal = [
-    letter,
-    ...readLocalLetters().filter((item) => item.slug !== letter.slug),
+    stampedLetter,
+    ...readLocalLetters().filter((item) => item.slug !== stampedLetter.slug),
   ];
   writeLocalLetters(nextLocal);
 
@@ -201,13 +237,14 @@ export async function saveCreatorLetter(
 
   const deviceId = getOrCreateDeviceId();
   const payload = {
-    slug: letter.slug,
+    slug: stampedLetter.slug,
     device_id: deviceId,
-    owner_id: user?.id ?? letter.ownerId ?? null,
-    owner_email: user?.email ?? letter.ownerEmail ?? null,
-    status: letter.status,
-    recipient_data: letter.recipient,
-    updated_at: new Date().toISOString(),
+    owner_id: user?.id ?? stampedLetter.ownerId ?? null,
+    owner_email: user?.email ?? stampedLetter.ownerEmail ?? null,
+    status: stampedLetter.status,
+    recipient_data: stampedLetter.recipient,
+    updated_at: stampedLetter.updatedAt,
+    expires_at: expiresAt,
   };
 
   const { error } = await client

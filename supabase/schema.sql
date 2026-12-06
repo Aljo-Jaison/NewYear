@@ -22,11 +22,16 @@ create table if not exists public.letters (
   status text not null default 'Draft' check (status in ('Published', 'Draft')),
   recipient_data jsonb not null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '30 days')
 );
+
+alter table public.letters
+  add column if not exists expires_at timestamptz not null default (now() + interval '30 days');
 
 create index if not exists letters_device_id_idx on public.letters (device_id);
 create index if not exists letters_owner_id_idx on public.letters (owner_id);
+create index if not exists letters_expires_at_idx on public.letters (expires_at);
 
 -- Explicit table & function grants for anon / publishable key + authenticated roles
 grant usage on schema public to anon, authenticated;
@@ -43,8 +48,11 @@ create policy "Creators can read own letters"
 on public.letters
 for select
 using (
-  (length(public.request_device_id()) >= 16 and device_id = public.request_device_id())
-  or (auth.uid() is not null and owner_id = auth.uid())
+  expires_at > now()
+  and (
+    (length(public.request_device_id()) >= 16 and device_id = public.request_device_id())
+    or (auth.uid() is not null and owner_id = auth.uid())
+  )
 );
 
 -- Insert policy: creator writes under their own non-empty device_id or signed-in user id
@@ -92,10 +100,52 @@ as $$
   from public.letters l
   where l.slug = p_slug
     and l.status = 'Published'
+    and l.expires_at > now()
   limit 1;
 $$;
 
 grant execute on function public.get_published_letter(text) to anon, authenticated;
+
+-- 3b. Cleanup expired letters (>30 days) & their orphaned Storage photos
+create or replace function public.cleanup_expired_letters()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  deleted_count integer;
+begin
+  -- Remove Storage objects whose filenames are referenced only by expired letters
+  delete from storage.objects o
+  using public.letters l
+  where o.bucket_id = 'keepsake-photos'
+    and l.expires_at <= now()
+    and l.recipient_data::text like ('%' || o.name || '%');
+
+  delete from public.letters
+  where expires_at <= now();
+
+  get diagnostics deleted_count = row_count;
+  return deleted_count;
+end;
+$$;
+
+-- Schedule daily 03:00 UTC cleanup via pg_cron if extension is enabled
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.unschedule('cleanup-expired-letters-daily');
+    perform cron.schedule(
+      'cleanup-expired-letters-daily',
+      '0 3 * * *',
+      'select public.cleanup_expired_letters();'
+    );
+  end if;
+exception when others then
+  -- Ignore if pg_cron isn't enabled on this tier; rows still expire via expires_at > now()
+  null;
+end $$;
 
 -- 4. Claim anonymous device letters when user signs in via Email Magic Link
 create or replace function public.claim_device_letters(p_device_id text)

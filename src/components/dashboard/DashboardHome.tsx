@@ -282,6 +282,7 @@ export function DashboardHome({
                 "Add your favourite photos together — each slot updates live",
                 "Write from the heart, keep it warm and personal",
                 "Publish to generate your own random shareable link",
+                "Created letters & photos auto-delete after 30 days",
               ].map((tip) => (
                 <li key={tip} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#CE9A35]" />

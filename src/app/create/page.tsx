@@ -998,8 +998,8 @@ export default function CreatePage() {
                 {isEditingOg
                   ? "Edits saved here update your main OG letter directly."
                   : editingStatus === "Published"
-                    ? "Your edits update the live keepsake URL directly—or roll a fresh link."
-                    : "Generate a random link for this keepsake website—no signup required."}
+                    ? "Your edits update the live keepsake URL directly and refresh its 30-day window."
+                    : "Generate a random link for this keepsake website—no signup required. Letters auto-delete after 30 days."}
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-[#D6A13C]/40 bg-[#FFFDF7] px-3.5 py-2.5">
