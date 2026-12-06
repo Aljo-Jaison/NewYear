@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E3229"/>
+      <stop offset="60%" stop-color="#6B533B"/>
+      <stop offset="100%" stop-color="#C89B54"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="68%" r="45%">
+      <stop offset="0%" stop-color="#FFE8A3" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#FFE8A3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <rect width="400" height="400" fill="url(#glow)"/>
+  <circle cx="80" cy="70" r="2" fill="#FFF8DC" opacity="0.8"/>
+  <circle cx="150" cy="45" r="1.5" fill="#FFF8DC" opacity="0.6"/>
+  <circle cx="290" cy="65" r="2.2" fill="#FFEDAC" opacity="0.9"/>
+  <circle cx="340" cy="110" r="1.5" fill="#FFF8DC" opacity="0.7"/>
+  <path d="M320 55 C312 65 312 80 325 88 C310 88 300 74 306 58 C310 50 316 51 320 55Z" fill="#FFEDAC" opacity="0.85"/>
+  <!-- Window / cozy lamp -->
+  <path d="M0 300 Q120 275 240 295 T400 285 L400 400 L0 400 Z" fill="#2F241B"/>
+  <!-- Two silhouettes leaning in -->
+  <circle cx="155" cy="245" r="28" fill="#4A3828"/>
+  <path d="M115 360 C115 295 195 295 195 360 Z" fill="#4A3828"/>
+  <circle cx="245" cy="240" r="29" fill="#59452B"/>
+  <path d="M202 360 C202 290 288 290 288 360 Z" fill="#59452B"/>
+  <!-- Warm mugs -->
+  <rect x="178" y="312" width="18" height="20" rx="4" fill="#F2D477"/>
+  <rect x="206" y="314" width="18" height="20" rx="4" fill="#FFF8DC"/>
+  <path d="M185 305 Q182 296 188 290" stroke="#FFF8DC" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <path d="M214 307 Q211 298 217 292" stroke="#FFF8DC" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+</svg>

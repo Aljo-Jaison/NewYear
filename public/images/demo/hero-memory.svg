@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <defs>
+    <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFEFC2"/>
+      <stop offset="50%" stop-color="#F6CE7E"/>
+      <stop offset="100%" stop-color="#DFA167"/>
+    </linearGradient>
+    <radialGradient id="heroSun" cx="50%" cy="62%" r="40%">
+      <stop offset="0%" stop-color="#FFFDF5"/>
+      <stop offset="50%" stop-color="#FFE8A3" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#F6CE7E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#heroSky)"/>
+  <circle cx="300" cy="275" r="180" fill="url(#heroSun)"/>
+  <circle cx="300" cy="275" r="52" fill="#FFFDF5" opacity="0.95"/>
+  <!-- Soft layered hills -->
+  <path d="M0 325 Q160 285 320 320 T600 300 L600 450 L0 450 Z" fill="#B67B52" opacity="0.5"/>
+  <path d="M0 355 Q180 325 360 358 T600 340 L600 450 L0 450 Z" fill="#7A5338" opacity="0.8"/>
+  <path d="M0 385 Q220 365 420 390 T600 375 L600 450 L0 450 Z" fill="#59452B"/>
+  <!-- Two figures watching sunset together -->
+  <circle cx="275" cy="340" r="16" fill="#463520"/>
+  <path d="M256 410 L264 358 L286 358 L294 410 Z" fill="#463520"/>
+  <circle cx="322" cy="344" r="15" fill="#463520"/>
+  <path d="M304 410 L312 361 L332 361 L340 410 Z" fill="#463520"/>
+</svg>

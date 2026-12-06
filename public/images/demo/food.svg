@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#F9E7BE"/>
+  <circle cx="200" cy="200" r="150" fill="#FFF8DC" opacity="0.7"/>
+  <!-- Warm cafe table -->
+  <ellipse cx="200" cy="260" rx="165" ry="95" fill="#E3C184"/>
+  <!-- Two plates / bowls -->
+  <circle cx="135" cy="245" r="52" fill="#FFFDF7"/>
+  <circle cx="135" cy="245" r="38" fill="#F2D477" opacity="0.7"/>
+  <circle cx="265" cy="245" r="52" fill="#FFFDF7"/>
+  <circle cx="265" cy="245" r="38" fill="#E8B474" opacity="0.7"/>
+  <!-- Coffee cups -->
+  <circle cx="200" cy="175" r="24" fill="#FFF8DC" stroke="#D6AF54" stroke-width="4"/>
+  <circle cx="200" cy="175" r="16" fill="#8C6239"/>
+  <path d="M193 175 C193 169 200 171 200 175 C200 171 207 169 207 175 C207 181 200 185 200 185 C200 185 193 181 193 175Z" fill="#FFF8DC"/>
+  <!-- Fairy lights -->
+  <path d="M0 55 Q200 110 400 55" stroke="#B68D4C" stroke-width="2" fill="none"/>
+  <circle cx="70" cy="70" r="8" fill="#FFEDAC"/>
+  <circle cx="150" cy="82" r="9" fill="#FFF8DC"/>
+  <circle cx="250" cy="82" r="9" fill="#FFEDAC"/>
+  <circle cx="330" cy="70" r="8" fill="#FFF8DC"/>
+</svg>

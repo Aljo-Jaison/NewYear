@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" fill="none">
+  <rect width="400" height="280" fill="#3B2E25"/>
+  <circle cx="145" cy="85" r="28" fill="#FFEDAC" opacity="0.35"/>
+  <circle cx="255" cy="78" r="32" fill="#FFE8A3" opacity="0.4"/>
+  <!-- Sparklers -->
+  <path d="M145 140 L145 85" stroke="#D6AF54" stroke-width="2.5"/>
+  <path d="M255 135 L255 78" stroke="#D6AF54" stroke-width="2.5"/>
+  <path d="M145 70 V100 M130 85 H160 M135 75 L155 95 M155 75 L135 95" stroke="#FFF8DC" stroke-width="2" stroke-linecap="round"/>
+  <path d="M255 63 V93 M240 78 H270 M245 68 L265 88 M265 68 L245 88" stroke="#FFF8DC" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="150" cy="185" r="24" fill="#59452B"/>
+  <circle cx="250" cy="182" r="24" fill="#6E5133"/>
+  <path d="M110 280 C110 215 190 215 190 280 Z" fill="#59452B"/>
+  <path d="M210 280 C210 212 290 212 290 280 Z" fill="#6E5133"/>
+</svg>

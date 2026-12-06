@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #FDEAB8;
+  --butter: #FFEDAC;
+  --golden: #F2D477;
+  --honey: #D6AF54;
+  --ink: #543B21;
+  --ink-soft: #7A6345;
+}
+
+@theme inline {
+  --font-script: var(--font-script);
+  --font-hand: var(--font-hand);
+  --font-serif-editorial: var(--font-cormorant);
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-display);
+  --font-greeting: var(--font-greeting);
+}
+
+body {
+  background-color: #FDEAB8;
+  color: var(--ink);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-script {
+  font-family: var(--font-script), cursive;
+}
+
+.font-hand {
+  font-family: var(--font-hand), cursive;
+}
+
+.font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+.font-greeting {
+  font-family: var(--font-greeting), var(--font-script), cursive;
+}
+
+/* Subtle paper grain overlay */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Full-bleed exact main background color from reference */
+.watercolor-sky {
+  background-color: #FDEAB8;
+}
+
+/* Translucent masking tape */
+.masking-tape {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 226, 171, 0.72) 0%,
+    rgba(255, 243, 204, 0.82) 50%,
+    rgba(240, 219, 158, 0.72) 100%
+  );
+  box-shadow: 0 1px 3px rgba(89, 69, 43, 0.08);
+  backdrop-filter: blur(1px);
+}
+
+/* Torn paper feel */
+.torn-paper {
+  background: linear-gradient(180deg, #FFFDF3 0%, #FDF4D7 100%);
+  box-shadow:
+    0 12px 32px -8px rgba(89, 69, 43, 0.14),
+    0 2px 6px rgba(89, 69, 43, 0.06);
+  clip-path: polygon(
+    0% 1.2%, 3% 0%, 7% 1%, 12% 0.2%, 17% 1.1%, 23% 0%, 29% 0.9%, 36% 0.1%,
+    42% 1.2%, 49% 0.2%, 56% 1%, 63% 0%, 70% 1.1%, 77% 0.2%, 84% 1%, 91% 0%,
+    96% 1.1%, 100% 0.3%,
+    99.6% 15%, 100% 30%, 99.4% 48%, 100% 66%, 99.5% 84%, 100% 98.8%,
+    96% 100%, 90% 99%, 83% 99.8%, 76% 98.9%, 69% 100%, 61% 99.1%, 54% 99.9%,
+    46% 98.8%, 38% 100%, 31% 99.1%, 23% 99.9%, 16% 98.9%, 9% 100%, 3% 99.1%, 0% 99.7%,
+    0.4% 82%, 0% 64%, 0.5% 45%, 0% 25%
+  );
+}
+
+.torn-strip {
+  background-image: url("/images/theme/torn-strip-exact.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 12px rgba(84, 59, 33, 0.18));
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes ornamentSpinLtr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes ornamentSpinRtl {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ornamentSway {
+  0%, 100% {
+    transform: rotate(-2.4deg);
+  }
+  50% {
+    transform: rotate(2.4deg);
+  }
+}
+
+.animate-ornament-ltr {
+  animation: ornamentSpinLtr var(--spin-dur, 8s) linear infinite;
+  will-change: transform;
+}
+
+.animate-ornament-rtl {
+  animation: ornamentSpinRtl var(--spin-dur, 8s) linear infinite;
+  will-change: transform;
+}
+
+.animate-ornament-sway {
+  animation: ornamentSway var(--sway-dur, 6.4s) ease-in-out infinite;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ornament-ltr,
+  .animate-ornament-rtl,
+  .animate-ornament-sway {
+    animation: none;
+  }
+}

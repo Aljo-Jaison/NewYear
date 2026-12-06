@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="sunset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6D58E"/>
+      <stop offset="55%" stop-color="#F2B872"/>
+      <stop offset="100%" stop-color="#D98A5F"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="58%" r="35%">
+      <stop offset="0%" stop-color="#FFFDF0"/>
+      <stop offset="45%" stop-color="#FFE8A3" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#F2B872" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sunset)"/>
+  <circle cx="200" cy="225" r="120" fill="url(#sun)"/>
+  <circle cx="200" cy="225" r="42" fill="#FFF8DC" opacity="0.95"/>
+  <!-- Soft clouds -->
+  <ellipse cx="95" cy="140" rx="85" ry="26" fill="#FFF8DC" opacity="0.35"/>
+  <ellipse cx="305" cy="120" rx="95" ry="30" fill="#FFF8DC" opacity="0.3"/>
+  <!-- Ocean / horizon -->
+  <rect x="0" y="255" width="400" height="145" fill="#C97E58" opacity="0.55"/>
+  <path d="M160 270 H240 M140 288 H260 M170 306 H230" stroke="#FFF8DC" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  <!-- Hills & silhouettes with raised arms -->
+  <path d="M0 320 Q120 295 250 325 T400 310 L400 400 L0 400 Z" fill="#59452B"/>
+  <circle cx="165" cy="285" r="16" fill="#463520"/>
+  <path d="M148 345 L155 302 L175 302 L182 345 Z" fill="#463520"/>
+  <path d="M154 306 L136 276 M176 306 L192 278" stroke="#463520" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="235" cy="282" r="16" fill="#463520"/>
+  <path d="M218 345 L225 299 L245 299 L252 345 Z" fill="#463520"/>
+  <path d="M224 303 L208 274 M246 303 L264 276" stroke="#463520" stroke-width="7" stroke-linecap="round"/>
+</svg>

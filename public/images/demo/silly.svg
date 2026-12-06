@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FFE8A3"/>
+  <circle cx="200" cy="200" r="165" fill="#FFF8DC" opacity="0.5"/>
+  <!-- Confetti / playful stars -->
+  <path d="M75 85 L80 98 L93 103 L80 108 L75 121 L70 108 L57 103 L70 98 Z" fill="#D6AF54"/>
+  <path d="M320 75 L324 85 L334 89 L324 93 L320 103 L316 93 L306 89 L316 85 Z" fill="#D6AF54"/>
+  <circle cx="110" cy="150" r="5" fill="#E39D6B" opacity="0.6"/>
+  <circle cx="305" cy="165" r="6" fill="#E39D6B" opacity="0.6"/>
+  <!-- Two cheerful silhouettes -->
+  <circle cx="150" cy="215" r="42" fill="#7A5A3A"/>
+  <path d="M90 365 C90 275 210 275 210 365 Z" fill="#8C6744"/>
+  <circle cx="252" cy="222" r="40" fill="#59452B"/>
+  <path d="M195 365 C195 280 310 280 310 365 Z" fill="#6E5133"/>
+  <!-- Little hand-drawn heart between them -->
+  <path d="M200 148 C193 137 178 140 178 152 C178 164 200 176 200 176 C200 176 222 164 222 152 C222 140 207 137 200 148 Z" fill="#D98A5F"/>
+</svg>
