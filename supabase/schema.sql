@@ -28,6 +28,11 @@ create table if not exists public.letters (
 create index if not exists letters_device_id_idx on public.letters (device_id);
 create index if not exists letters_owner_id_idx on public.letters (owner_id);
 
+-- Explicit table & function grants for anon / publishable key + authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.letters to anon, authenticated;
+grant execute on function public.request_device_id() to anon, authenticated;
+
 alter table public.letters enable row level security;
 
 -- Read policy: anyone can view Published keepsakes by slug; drafts belong strictly to their creator device or signed-in owner
@@ -101,6 +106,8 @@ begin
   return claimed_count;
 end;
 $$;
+
+grant execute on function public.claim_device_letters(text) to authenticated;
 
 -- 4. Public Storage Bucket for keepsake photos (Polaroids, Film Strip, Hero Memory)
 insert into storage.buckets (id, name, public)
