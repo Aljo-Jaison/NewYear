@@ -46,9 +46,17 @@ const sedgwickAve = Sedgwick_Ave({
   variable: "--font-greeting",
 });
 
+const FAVICON_URL =
+  "https://res.cloudinary.com/dtr7fawdq/image/upload/v1796576416/Watercolor_Envelope_with_Golden_Heart_Seal_wujezo.png";
+
 export const metadata: Metadata = {
   title: "Because of You — A Little Keepsake",
   description: "A little something made just for you.",
+  icons: {
+    icon: FAVICON_URL,
+    shortcut: FAVICON_URL,
+    apple: FAVICON_URL,
+  },
   openGraph: {
     title: "Because of You",
     description: "I made a little something for you.",
