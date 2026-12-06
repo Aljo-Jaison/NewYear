@@ -1,6 +1,5 @@
-import { DEFAULT_HOME_RECIPIENT } from "@/data/recipients";
-import { RecipientResolver } from "@/components/RecipientResolver";
+import { LandingPage } from "@/components/LandingPage";
 
 export default function HomePage() {
-  return <RecipientResolver isOg fallbackRecipient={DEFAULT_HOME_RECIPIENT} />;
+  return <LandingPage />;
 }

@@ -47,7 +47,7 @@ export function CornerWatercolorClouds() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      className="pointer-events-none fixed left-0 top-0 z-0 h-[100lvh] w-full overflow-hidden [transform:translate3d(0,0,0)]"
     >
       {/* Desktop / Widescreen background loaded directly from Cloudinary */}
       <img

@@ -53,7 +53,7 @@ export function KeepsakeExperience({ recipient }: KeepsakeExperienceProps) {
 
   return (
     <main className="watercolor-sky relative min-h-dvh w-full overflow-x-hidden">
-      <div className="paper-grain pointer-events-none fixed inset-0 z-0" />
+      <div className="paper-grain pointer-events-none fixed left-0 top-0 z-0 h-[100lvh] w-full [transform:translate3d(0,0,0)]" />
       <CornerWatercolorClouds />
 
       <DreamyHeader
