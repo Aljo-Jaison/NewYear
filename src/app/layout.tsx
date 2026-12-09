@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import {
   Cormorant_Garamond,
   DM_Sans,
@@ -49,6 +51,11 @@ const sedgwickAve = Sedgwick_Ave({
 const FAVICON_URL =
   "https://res.cloudinary.com/dtr7fawdq/image/upload/v1796576416/Watercolor_Envelope_with_Golden_Heart_Seal_wujezo.png";
 
+const rawClarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() ?? "";
+const CLARITY_PROJECT_ID = /^[a-zA-Z0-9_-]+$/.test(rawClarityId)
+  ? rawClarityId
+  : "";
+
 export const metadata: Metadata = {
   title: "Because of You — A Little Keepsake",
   description: "A little something made just for you.",
@@ -82,6 +89,12 @@ export default function RootLayout({
     >
       <body className="min-h-dvh bg-[#FDEAB8] text-[#4C341A] antialiased selection:bg-[#F2D477]/50 selection:text-[#4C341A]">
         {children}
+        <Analytics />
+        {CLARITY_PROJECT_ID ? (
+          <Script id="microsoft-clarity" strategy="afterInteractive">
+            {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(CLARITY_PROJECT_ID)});`}
+          </Script>
+        ) : null}
       </body>
     </html>
   );
