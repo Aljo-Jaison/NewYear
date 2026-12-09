@@ -51,7 +51,8 @@ const sedgwickAve = Sedgwick_Ave({
 const FAVICON_URL =
   "https://res.cloudinary.com/dtr7fawdq/image/upload/v1796576416/Watercolor_Envelope_with_Golden_Heart_Seal_wujezo.png";
 
-const rawClarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() ?? "";
+const rawClarityId =
+  process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() || "zqc8n0kdfm";
 const CLARITY_PROJECT_ID = /^[a-zA-Z0-9_-]+$/.test(rawClarityId)
   ? rawClarityId
   : "";
