@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
@@ -89,6 +89,35 @@ export default function CreatePage() {
   const [isEditingOg, setIsEditingOg] = useState(false);
   const [publishedUrl, setPublishedUrl] = useState<string | null>(null);
   const [copiedMagic, setCopiedMagic] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+  const saveSuccessTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearSaveSuccess = () => {
+    if (saveSuccessTimerRef.current) {
+      clearTimeout(saveSuccessTimerRef.current);
+      saveSuccessTimerRef.current = null;
+    }
+    setSaveSuccess(null);
+  };
+
+  const showSaveSuccess = (message: string) => {
+    if (saveSuccessTimerRef.current) {
+      clearTimeout(saveSuccessTimerRef.current);
+    }
+    setSaveSuccess(message);
+    saveSuccessTimerRef.current = setTimeout(() => {
+      setSaveSuccess(null);
+      saveSuccessTimerRef.current = null;
+    }, 4500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (saveSuccessTimerRef.current) {
+        clearTimeout(saveSuccessTimerRef.current);
+      }
+    };
+  }, []);
 
   // Single keepsake form state
   const [recipientName, setRecipientName] = useState("Maya");
@@ -269,6 +298,7 @@ export default function CreatePage() {
   };
 
   const resetForNewLetter = () => {
+    clearSaveSuccess();
     setIsEditingOg(false);
     setEditingStatus(null);
     setEditingSlug(generateRandomSlug());
@@ -340,6 +370,7 @@ export default function CreatePage() {
   };
 
   const loadIntoEditor = (letter: StoredLetter, asDuplicate = false) => {
+    clearSaveSuccess();
     setIsEditingOg(false);
     setEditingStatus(asDuplicate ? null : letter.status);
     setEditingSlug(asDuplicate ? generateRandomSlug() : letter.slug);
@@ -353,6 +384,7 @@ export default function CreatePage() {
 
   const handleEditById = (id: string) => {
     if (id === "og-you") {
+      clearSaveSuccess();
       setIsEditingOg(true);
       setEditingStatus("Published");
       setEditingSlug("you");
@@ -371,8 +403,10 @@ export default function CreatePage() {
       saveOgOverride({ ...customRecipient, slug: "you" });
       setEditingStatus("Published");
       setPublishedUrl("/");
+      showSaveSuccess("Saved & updated! Your OG keepsake (/) is live.");
       return;
     }
+    const wasPublished = editingStatus === "Published";
     setIsSaving(true);
     try {
       const res = await saveCreatorLetter(
@@ -389,6 +423,17 @@ export default function CreatePage() {
       setLetters(res.letters);
       setEditingStatus(status);
       setPublishedUrl(`/to/${editingSlug}`);
+      if (status === "Draft") {
+        showSaveSuccess(
+          wasPublished ? "Moved to draft and saved." : "Draft saved!"
+        );
+      } else {
+        showSaveSuccess(
+          wasPublished
+            ? "Saved & updated! Your live keepsake has been updated."
+            : "Published! Your magic link is ready."
+        );
+      }
     } finally {
       setIsSaving(false);
     }
@@ -1026,8 +1071,9 @@ export default function CreatePage() {
                 {!isEditingOg && (
                   <button
                     type="button"
+                    disabled={isSaving}
                     onClick={() => handleSaveLetter("Draft")}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CE9A35]/50 bg-[#FFFDF7] px-4 py-2 text-xs font-medium text-[#4C341A] transition hover:bg-[#FFEDAC]/65"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#CE9A35]/50 bg-[#FFFDF7] px-4 py-2 text-xs font-medium text-[#4C341A] transition hover:bg-[#FFEDAC]/65 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Save className="h-3.5 w-3.5" />
                     {editingStatus === "Published" ? "Move to Draft" : "Save Draft"}
@@ -1036,15 +1082,18 @@ export default function CreatePage() {
 
                 <button
                   type="button"
+                  disabled={isSaving}
                   onClick={() => handleSaveLetter("Published")}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#4C341A] px-5 py-2 text-xs font-medium text-[#FFF8E6] shadow-sm transition hover:bg-[#3A2712]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#4C341A] px-5 py-2 text-xs font-medium text-[#FFF8E6] shadow-sm transition hover:bg-[#3A2712] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Send className="h-3.5 w-3.5" />
-                  {isEditingOg
-                    ? "Save OG Letter"
-                    : editingStatus === "Published"
-                      ? "Save & Update Published"
-                      : "Publish Magic Link"}
+                  {isSaving
+                    ? "Saving..."
+                    : isEditingOg
+                      ? "Save OG Letter"
+                      : editingStatus === "Published"
+                        ? "Save & Update Published"
+                        : "Publish Magic Link"}
                 </button>
 
                 <button
@@ -1056,6 +1105,19 @@ export default function CreatePage() {
                   Full Experience
                 </button>
               </div>
+
+              {saveSuccess && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mt-3 flex items-center gap-2 rounded-xl border border-[#6F9E55]/60 bg-[#E6F4DC] px-3.5 py-2.5 text-xs font-medium text-[#24471A] shadow-xs"
+                >
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#35592B] text-white">
+                    <Check className="h-3 w-3" />
+                  </span>
+                  <span>{saveSuccess}</span>
+                </div>
+              )}
 
               {publishedUrl && (
                 <div className="mt-4 space-y-2 rounded-xl border border-[#8CB374]/50 bg-[#EFF7E7] px-4 py-3 text-xs text-[#2E4F24]">
